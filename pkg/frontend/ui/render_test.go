@@ -501,6 +501,34 @@ func TestReportChromeHTMLFallsBackToThemeToggleWhenUnset(t *testing.T) {
 	}
 }
 
+func TestReportChromeHTMLRendersRetirementBannerInEveryVariant(t *testing.T) {
+	t.Parallel()
+
+	for name, rendered := range map[string]string{
+		"with navigation": ReportChromeHTML(ReportChromeOptions{
+			CurrentView:  ReportViewReport,
+			OverviewHref: "/",
+		}),
+		"without navigation": ReportChromeHTML(ReportChromeOptions{}),
+	} {
+		for _, snippet := range []string{
+			"class=\"retirement-banner\"",
+			"CIHealth is being retired.",
+			"Ingestion into this site will stop soon",
+			"href=\"" + RetirementBannerDashboardURL + "\"",
+			"new CI Health dashboard in Azure Data Explorer",
+			"role=\"note\"",
+		} {
+			if !strings.Contains(rendered, snippet) {
+				t.Fatalf("%s: expected retirement banner to contain %q, got %q", name, snippet, rendered)
+			}
+		}
+	}
+	if !strings.Contains(ReportChromeCSS(), ".retirement-banner") {
+		t.Fatal("expected chrome CSS to style the retirement banner")
+	}
+}
+
 func TestReportChromeHTMLRendersTwoTierNavigationAndContextControls(t *testing.T) {
 	t.Parallel()
 

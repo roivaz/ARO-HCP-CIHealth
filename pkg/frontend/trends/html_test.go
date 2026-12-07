@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	readmodeltrends "github.com/roivaz/ARO-HCP-CIHealth/pkg/frontend/readmodel/trends"
+	frontui "github.com/roivaz/ARO-HCP-CIHealth/pkg/frontend/ui"
 )
 
 func TestRenderHTMLWithData(t *testing.T) {
@@ -49,6 +50,8 @@ func TestRenderHTMLWithData(t *testing.T) {
 		"CIHealth Trends",
 		"Environment: DEV",
 		"Daily run outcomes",
+		"class=\"retirement-banner\"",
+		"href=\"" + frontui.RetirementBannerDashboardURL + "\"",
 		"trend-line-svg",
 		"<polyline",
 		"Total runs",

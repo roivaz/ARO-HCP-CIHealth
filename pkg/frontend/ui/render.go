@@ -518,15 +518,39 @@ func ReportChromeCSS() string {
 		"    :root[data-theme=\"dark\"] .time-selector-fields-grid input[type=\"date\"], :root[data-theme=\"dark\"] .report-env-control select, :root[data-theme=\"dark\"] .report-env-select { background: #0f172a; border-color: #334155; color: #e2e8f0; }",
 		"    :root[data-theme=\"dark\"] .report-context-apply { background: #2563eb; border-color: #2563eb; color: #e2e8f0; }",
 		"    :root[data-theme=\"dark\"] .report-context-apply:hover { background: #1d4ed8; }",
+		"    .retirement-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 10px 20px; border-bottom: 1px solid #f59e0b; background: #fffbeb; color: #78350f; font-size: 13px; }",
+		"    .retirement-banner strong { font-weight: 800; }",
+		"    .retirement-banner a { color: #92400e; font-weight: 700; }",
+		"    .retirement-banner a:hover { color: #78350f; }",
+		"    :root[data-theme=\"dark\"] .retirement-banner { background: #451a03; border-bottom-color: #b45309; color: #fde68a; }",
+		"    :root[data-theme=\"dark\"] .retirement-banner a { color: #fcd34d; }",
+		"    :root[data-theme=\"dark\"] .retirement-banner a:hover { color: #fde68a; }",
 	}, "\n") + "\n"
+}
+
+// RetirementBannerDashboardURL is the new ARO-HCP CI dashboard in Azure Data
+// Explorer. Keep it in sync with the dashboard id documented in that repo's
+// deployment README.
+const RetirementBannerDashboardURL = "https://dataexplorer.azure.com/dashboards/49688873-9554-4c68-816b-08a54574fb50"
+
+func RetirementBannerHTML() string {
+	return fmt.Sprintf(
+		"  <div class=\"retirement-banner\" role=\"note\">\n"+
+			"    <strong>CIHealth is being retired.</strong>\n"+
+			"    <span>Ingestion into this site will stop soon. Use the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">new CI Health dashboard in Azure Data Explorer</a> for ARO-HCP CI data.</span>\n"+
+			"  </div>\n",
+		html.EscapeString(RetirementBannerDashboardURL),
+	)
 }
 
 func ReportChromeHTML(options ReportChromeOptions) string {
 	normalized := normalizedReportChromeOptions(options)
-	if !hasReportChromeNavigation(normalized) {
-		return ThemeToggleHTML()
-	}
 	var b strings.Builder
+	b.WriteString(RetirementBannerHTML())
+	if !hasReportChromeNavigation(normalized) {
+		b.WriteString(ThemeToggleHTML())
+		return b.String()
+	}
 	b.WriteString("  <div class=\"report-shell\">\n")
 	b.WriteString("    <div class=\"report-chrome-tier\">\n")
 	b.WriteString("      <div class=\"report-chrome-tier1-left\">\n")
